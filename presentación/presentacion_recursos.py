@@ -169,6 +169,29 @@ def _formatear_valor(valor):
     return str(valor)
 
 
+def _imprimir_detalle(valor, nivel=1):
+    sangria = "  " * nivel
+    if isinstance(valor, dict):
+        for clave, contenido in valor.items():
+            if isinstance(contenido, (dict, list)):
+                print(f"{sangria}{clave}:")
+                if contenido:
+                    _imprimir_detalle(contenido, nivel + 1)
+                else:
+                    print(f"{sangria}  (sin datos)")
+            else:
+                print(f"{sangria}{clave}: {_formatear_valor(contenido)}")
+    elif isinstance(valor, list):
+        for elemento in valor:
+            if isinstance(elemento, (dict, list)):
+                print(f"{sangria}-")
+                _imprimir_detalle(elemento, nivel + 1)
+            else:
+                print(f"{sangria}- {_formatear_valor(elemento)}")
+    else:
+        print(f"{sangria}{_formatear_valor(valor)}")
+
+
 def _mostrar(recurso, objetos):
     tabla = PrettyTable(hrules=HRuleStyle.ALL)
     configuracion = _RECURSOS[recurso]
@@ -183,6 +206,21 @@ def _mostrar(recurso, objetos):
             fila.append(valor)
         tabla.add_row(fila)
     print(tabla)
+
+
+def _mostrar_ficha(recurso, objeto):
+    configuracion = _RECURSOS[recurso]
+    print(f"\n=== {configuracion['nombre'].capitalize()} ===")
+    for campo, etiqueta in configuracion["columnas"]:
+        valor = objeto.get(campo, "")
+        if isinstance(valor, (dict, list)):
+            print(f"{etiqueta}:")
+            if valor:
+                _imprimir_detalle(valor)
+            else:
+                print("  (sin datos)")
+        else:
+            print(f"{etiqueta}: {_formatear_valor(valor)}")
 
 
 def operar_recurso(recurso):
@@ -223,7 +261,7 @@ def _obtener_todos(recurso):
 def _obtener_por_id(recurso):
     objeto = obtener_recurso_por_id(recurso, _solicitar_id(recurso))
     if objeto is not None:
-        _mostrar(recurso, [objeto])
+        _mostrar_ficha(recurso, objeto)
 
 
 def _crear(recurso):
