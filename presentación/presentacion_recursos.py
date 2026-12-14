@@ -153,6 +153,22 @@ def _solicitar_datos(recurso):
     return datos
 
 
+def _formatear_valor(valor):
+    if isinstance(valor, dict):
+        partes = [
+            f"{clave}: {_formatear_valor(contenido)}"
+            for clave, contenido in valor.items()
+        ]
+        return "{" + ", ".join(partes) + "}"
+    if isinstance(valor, list):
+        return "[" + ", ".join(_formatear_valor(elemento) for elemento in valor) + "]"
+    if isinstance(valor, bool):
+        return "sí" if valor else "no"
+    if valor is None:
+        return "nulo"
+    return str(valor)
+
+
 def _mostrar(recurso, objetos):
     tabla = PrettyTable(hrules=HRuleStyle.ALL)
     configuracion = _RECURSOS[recurso]
@@ -163,7 +179,7 @@ def _mostrar(recurso, objetos):
         for campo, _ in configuracion["columnas"]:
             valor = objeto.get(campo, "")
             if isinstance(valor, (dict, list)):
-                valor = json.dumps(valor, ensure_ascii=False)
+                valor = _formatear_valor(valor)
             fila.append(valor)
         tabla.add_row(fila)
     print(tabla)
