@@ -153,43 +153,37 @@ def _solicitar_datos(recurso):
     return datos
 
 
-def _formatear_valor(valor):
+def _formatear_valor(valor, nivel=0) -> str:
+    sangria = "  " * nivel
     if isinstance(valor, dict):
-        partes = [
-            f"{clave}: {_formatear_valor(contenido)}"
-            for clave, contenido in valor.items()
-        ]
-        return "{" + ", ".join(partes) + "}"
+        if not valor:
+            return f"{sangria}(sin datos)"
+        partes = []
+        for clave, contenido in valor.items():
+            if isinstance(contenido, (dict, list)):
+                partes.append(
+                    f"{sangria}{clave}:\n{_formatear_valor(contenido, nivel + 1)}"
+                )
+            else:
+                partes.append(
+                    f"{sangria}{clave}: {_formatear_valor(contenido)}"
+                )
+        return "\n".join(partes)
     if isinstance(valor, list):
-        return "[" + ", ".join(_formatear_valor(elemento) for elemento in valor) + "]"
+        if not valor:
+            return f"{sangria}(sin datos)"
+        partes = []
+        for elemento in valor:
+            if isinstance(elemento, (dict, list)):
+                partes.append(f"{sangria}-\n{_formatear_valor(elemento, nivel + 1)}")
+            else:
+                partes.append(f"{sangria}- {_formatear_valor(elemento)}")
+        return "\n".join(partes)
     if isinstance(valor, bool):
         return "sí" if valor else "no"
     if valor is None:
         return "nulo"
     return str(valor)
-
-
-def _imprimir_detalle(valor, nivel=1):
-    sangria = "  " * nivel
-    if isinstance(valor, dict):
-        for clave, contenido in valor.items():
-            if isinstance(contenido, (dict, list)):
-                print(f"{sangria}{clave}:")
-                if contenido:
-                    _imprimir_detalle(contenido, nivel + 1)
-                else:
-                    print(f"{sangria}  (sin datos)")
-            else:
-                print(f"{sangria}{clave}: {_formatear_valor(contenido)}")
-    elif isinstance(valor, list):
-        for elemento in valor:
-            if isinstance(elemento, (dict, list)):
-                print(f"{sangria}-")
-                _imprimir_detalle(elemento, nivel + 1)
-            else:
-                print(f"{sangria}- {_formatear_valor(elemento)}")
-    else:
-        print(f"{sangria}{_formatear_valor(valor)}")
 
 
 def _mostrar(recurso, objetos):
@@ -214,11 +208,7 @@ def _mostrar_ficha(recurso, objeto):
     for campo, etiqueta in configuracion["columnas"]:
         valor = objeto.get(campo, "")
         if isinstance(valor, (dict, list)):
-            print(f"{etiqueta}:")
-            if valor:
-                _imprimir_detalle(valor)
-            else:
-                print("  (sin datos)")
+            print(f"{etiqueta}:\n{_formatear_valor(valor, 1)}")
         else:
             print(f"{etiqueta}: {_formatear_valor(valor)}")
 
@@ -269,7 +259,7 @@ def _crear(recurso):
     if resultado is not None:
         print(f"{_RECURSOS[recurso]['nombre'].capitalize()} creado con éxito:")
         if resultado:
-            print(resultado)
+            _mostrar_ficha(recurso, resultado)
 
 
 def _actualizar(recurso):
@@ -281,10 +271,12 @@ def _actualizar(recurso):
             "actualizado con éxito:"
         )
         if resultado:
-            print(resultado)
+            _mostrar_ficha(recurso, resultado)
 
 
 def _eliminar(recurso):
     resource_id = _solicitar_id(recurso)
     if eliminar_recurso(recurso, resource_id):
-        print(f"{_RECURSOS[recurso]['nombre'].capitalize()} {resource_id} eliminado con éxito.")
+        print(
+            f"{_RECURSOS[recurso]['nombre'].capitalize()} {resource_id} eliminado con éxito."
+        )

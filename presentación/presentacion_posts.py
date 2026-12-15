@@ -39,9 +39,24 @@ def obtener_post_por_id():
     if post is None:
         return
 
+    _mostrar_post(post)
+
+
+def _mostrar_post(post):
     tabla_post = PrettyTable(hrules=HRuleStyle.ALL)
     tabla_post.field_names = ['Id', 'Id Usuario', 'Título', 'Contenido']
-    tabla_post.add_row([post['id'], post['userId'], post['title'], post['body']])
+    tabla_post.max_width = {
+        'Id': 10,
+        'Id Usuario': 10,
+        'Título': 40,
+        'Contenido': 60,
+    }
+    tabla_post.add_row([
+        post.get('id', ''),
+        post.get('userId', ''),
+        post.get('title', ''),
+        post.get('body', ''),
+    ])
     print(tabla_post)
 
 
@@ -51,7 +66,11 @@ def crear_post():
     titulo = input('Título de la Publicación: ')
     contenido = input('Contenido de la Publicación: ')
     
-    post_posts(id_usuario,titulo,contenido)
+    resultado = post_posts(id_usuario, titulo, contenido)
+    if resultado is not None:
+        print('Publicación creada con éxito:')
+        if resultado:
+            _mostrar_post(resultado)
 
 
 def actualizar_post():
@@ -61,7 +80,11 @@ def actualizar_post():
     titulo = input('Nuevo título de la Publicación: ')
     contenido = input('Nuevo contenido de la Publicación: ')
 
-    update_post(id_post, id_usuario, titulo, contenido)
+    resultado = update_post(id_post, id_usuario, titulo, contenido)
+    if resultado is not None:
+        print('Publicación actualizada con éxito:')
+        if resultado:
+            _mostrar_post(resultado)
 
 
 def eliminar_post():

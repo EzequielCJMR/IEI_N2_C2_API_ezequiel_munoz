@@ -58,11 +58,9 @@ def post_posts(userId, title, body):
     respuesta = requests.post(posts_url,json=post)
 
     if _respuesta_exitosa(respuesta):
-        print('Publicación creada con éxito:')
-        if respuesta.content:
-            print(f'Info de la publicación: {respuesta.json()}')
-    else:
-        print('No se pudo crear la publicación.')
+        return _leer_respuesta(respuesta, 'crear')
+    print('No se pudo crear la publicación.')
+    return None
 
 def update_post(post_id, user_id, title, body):
     """Actualiza los datos de una publicación existente."""
@@ -74,11 +72,22 @@ def update_post(post_id, user_id, title, body):
     respuesta = requests.put(f'{posts_url}/{post_id}', json=post)
 
     if _respuesta_exitosa(respuesta):
-        print('Publicación actualizada con éxito:')
-        if respuesta.content:
-            print(f'Info de la publicación: {respuesta.json()}')
-    else:
-        print('No se pudo actualizar la publicación.')
+        return _leer_respuesta(respuesta, 'actualizar')
+    print('No se pudo actualizar la publicación.')
+    return None
+
+
+def _leer_respuesta(respuesta, operacion):
+    if not respuesta.content:
+        return {}
+    try:
+        return respuesta.json()
+    except ValueError:
+        print(
+            f"La API aceptó la operación al {operacion}, pero devolvió "
+            "JSON inválido; no se pudo mostrar el resultado."
+        )
+        return None
 
 def delete_post(post_id):
     """Elimina la publicación indicada por su ID."""
