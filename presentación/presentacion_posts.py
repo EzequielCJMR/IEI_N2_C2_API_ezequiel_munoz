@@ -5,22 +5,30 @@ from prettytable import PrettyTable, HRuleStyle
 from negocio import get_posts, get_post_by_id, post_posts, update_post, delete_post
 
 
-def _solicitar_entero(mensaje):
+def _solicitar_entero(mensaje, minimo, maximo):
     """Solicita un entero y repite la entrada mientras no sea válido."""
     while True:
         try:
-            return int(input(mensaje))
+            valor = int(input(mensaje))
         except ValueError:
             print('Ingrese un número entero válido.')
+            continue
+        if minimo <= valor <= maximo:
+            return valor
+        print(f'El valor debe estar entre {minimo} y {maximo}.')
 
 
 def _solicitar_id_post():
     """Solicita un ID de publicación dentro del rango disponible."""
+    return _solicitar_entero('Ingrese ID de la publicación [1-100]: ', 1, 100)
+
+
+def _solicitar_texto(mensaje):
     while True:
-        id_post = _solicitar_entero('Ingrese ID de la publicación [1-100]: ')
-        if 1 <= id_post <= 100:
-            return id_post
-        print('El ID de la publicación debe estar entre 1 y 100.')
+        valor = input(mensaje).strip()
+        if valor:
+            return valor
+        print('Este campo es obligatorio.')
 
 
 def obtener_posts():
@@ -62,9 +70,9 @@ def _mostrar_post(post):
 
 def crear_post():
     """Solicita los datos requeridos y crea una publicación."""
-    id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
-    titulo = input('Título de la Publicación: ')
-    contenido = input('Contenido de la Publicación: ')
+    id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ', 1, 10)
+    titulo = _solicitar_texto('Título de la Publicación: ')
+    contenido = _solicitar_texto('Contenido de la Publicación: ')
     
     resultado = post_posts(id_usuario, titulo, contenido)
     if resultado is not None:
@@ -76,9 +84,9 @@ def crear_post():
 def actualizar_post():
     """Solicita los datos de una publicación y actualiza sus campos."""
     id_post = _solicitar_id_post()
-    id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
-    titulo = input('Nuevo título de la Publicación: ')
-    contenido = input('Nuevo contenido de la Publicación: ')
+    id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ', 1, 10)
+    titulo = _solicitar_texto('Nuevo título de la Publicación: ')
+    contenido = _solicitar_texto('Nuevo contenido de la Publicación: ')
 
     resultado = update_post(id_post, id_usuario, titulo, contenido)
     if resultado is not None:
@@ -89,5 +97,5 @@ def actualizar_post():
 
 def eliminar_post():
     """Solicita el ID de una publicación y la elimina."""
-    id_post = _solicitar_entero('Ingrese ID de la publicación: ')
+    id_post = _solicitar_id_post()
     delete_post(id_post)
