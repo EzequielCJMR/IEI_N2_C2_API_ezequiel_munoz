@@ -165,9 +165,7 @@ def _formatear_valor(valor, nivel=0) -> str:
                     f"{sangria}{clave}:\n{_formatear_valor(contenido, nivel + 1)}"
                 )
             else:
-                partes.append(
-                    f"{sangria}{clave}: {_formatear_valor(contenido)}"
-                )
+                partes.append(f"{sangria}{clave}: {_formatear_valor(contenido)}")
         return "\n".join(partes)
     if isinstance(valor, list):
         if not valor:
@@ -190,7 +188,7 @@ def _mostrar(recurso, objetos):
     tabla = PrettyTable(hrules=HRuleStyle.ALL)
     configuracion = _RECURSOS[recurso]
     tabla.field_names = [etiqueta for _, etiqueta in configuracion["columnas"]]
-    tabla.max_width = {etiqueta: 40 for _, etiqueta in configuracion["columnas"]}
+    tabla.max_width = dict.fromkeys(tabla.field_names, 40)
     for objeto in objetos:
         fila = []
         for campo, _ in configuracion["columnas"]:

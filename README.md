@@ -2,7 +2,8 @@
 
 Aplicación de consola desarrollada en Python para consultar y practicar operaciones CRUD con los recursos de la API pública [JSONPlaceholder](https://jsonplaceholder.typicode.com/).
 
-## nombre 
+## nombre
+
 - Ezequiel Muñoz
 
 ## Funcionalidades
